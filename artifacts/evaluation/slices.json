@@ -1,0 +1,128 @@
+[
+  {
+    "slice_type": "price_quartile",
+    "slice": "Q1 (lowest)",
+    "model_id": "xgboost",
+    "n": 545,
+    "mae_usd": 33321.43867156426
+  },
+  {
+    "slice_type": "price_quartile",
+    "slice": "Q1 (lowest)",
+    "model_id": "gnn_inductive",
+    "n": 545,
+    "mae_usd": 54011.92265207907
+  },
+  {
+    "slice_type": "price_quartile",
+    "slice": "Q2",
+    "model_id": "xgboost",
+    "n": 536,
+    "mae_usd": 38248.587311787196
+  },
+  {
+    "slice_type": "price_quartile",
+    "slice": "Q2",
+    "model_id": "gnn_inductive",
+    "n": 536,
+    "mae_usd": 67053.35903334443
+  },
+  {
+    "slice_type": "price_quartile",
+    "slice": "Q3",
+    "model_id": "xgboost",
+    "n": 546,
+    "mae_usd": 55194.97259450123
+  },
+  {
+    "slice_type": "price_quartile",
+    "slice": "Q3",
+    "model_id": "gnn_inductive",
+    "n": 546,
+    "mae_usd": 96925.56901297419
+  },
+  {
+    "slice_type": "price_quartile",
+    "slice": "Q4 (highest)",
+    "model_id": "xgboost",
+    "n": 535,
+    "mae_usd": 135331.80571806128
+  },
+  {
+    "slice_type": "price_quartile",
+    "slice": "Q4 (highest)",
+    "model_id": "gnn_inductive",
+    "n": 535,
+    "mae_usd": 219991.08832219048
+  },
+  {
+    "slice_type": "waterfront",
+    "slice": "non-waterfront",
+    "model_id": "xgboost",
+    "n": 2139,
+    "mae_usd": 62890.8669800215
+  },
+  {
+    "slice_type": "waterfront",
+    "slice": "non-waterfront",
+    "model_id": "gnn_inductive",
+    "n": 2139,
+    "mae_usd": 104827.00636753003
+  },
+  {
+    "slice_type": "waterfront",
+    "slice": "waterfront",
+    "model_id": "xgboost",
+    "n": 23,
+    "mae_usd": 290297.1087223877
+  },
+  {
+    "slice_type": "waterfront",
+    "slice": "waterfront",
+    "model_id": "gnn_inductive",
+    "n": 23,
+    "mae_usd": 511683.67828542617
+  },
+  {
+    "slice_type": "latitude_band",
+    "slice": "south (lat<=47.509)",
+    "model_id": "xgboost",
+    "n": 720,
+    "mae_usd": 39583.57949604242
+  },
+  {
+    "slice_type": "latitude_band",
+    "slice": "south (lat<=47.509)",
+    "model_id": "gnn_inductive",
+    "n": 720,
+    "mae_usd": 67444.35296084991
+  },
+  {
+    "slice_type": "latitude_band",
+    "slice": "central (47.509<lat<=47.646)",
+    "model_id": "xgboost",
+    "n": 722,
+    "mae_usd": 88953.16367908043
+  },
+  {
+    "slice_type": "latitude_band",
+    "slice": "central (47.509<lat<=47.646)",
+    "model_id": "gnn_inductive",
+    "n": 722,
+    "mae_usd": 140673.4307609853
+  },
+  {
+    "slice_type": "latitude_band",
+    "slice": "north (lat>47.646)",
+    "model_id": "xgboost",
+    "n": 720,
+    "mae_usd": 67327.82855199208
+  },
+  {
+    "slice_type": "latitude_band",
+    "slice": "north (lat>47.646)",
+    "model_id": "gnn_inductive",
+    "n": 720,
+    "mae_usd": 119260.47233259473
+  }
+]

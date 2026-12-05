@@ -212,6 +212,11 @@ export type Metadata = {
   }
   /** Only verified metrics with split/scale/provenance; null in mock mode. */
   metrics: VerifiedMetric[] | null
+  comparison: {
+    held_out_count: number
+    leader_model_id: 'xgboost' | 'gnn'
+    statement: string
+  } | null
 }
 
 export type HealthStatus = {

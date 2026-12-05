@@ -12,13 +12,13 @@ export function FinalCta() {
   return (
     <section aria-labelledby="cta-title" className="border-t border-border">
       <div className="grid lg:grid-cols-[minmax(0,1.5fr)_minmax(22rem,36rem)]">
-        <figure className="bg-fir">
+        <figure className="grid grid-rows-[minmax(0,1fr)_auto] bg-fir">
           <img
             src={fabricPhotograph.src}
             alt={fabricPhotograph.alt}
             loading="lazy"
             decoding="async"
-            className="ks-plate aspect-[16/10] h-full w-full object-cover lg:aspect-auto lg:min-h-[32rem]"
+            className="ks-plate aspect-[16/10] w-full object-cover lg:aspect-auto lg:h-full lg:min-h-[32rem]"
           />
           <figcaption>
             <PhotoCaption photo={fabricPhotograph} />

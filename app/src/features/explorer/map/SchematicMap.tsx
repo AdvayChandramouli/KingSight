@@ -498,7 +498,7 @@ function MapMarker({ x, y, label, interactive, onActivate, onActiveChange, child
     <g
       transform={transform}
       {...a11y}
-      className="cursor-pointer outline-none"
+      className="cursor-pointer focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
       onClick={onActivate}
       onKeyDown={(e) => activateOnKey(e, onActivate)}
       onPointerEnter={() => onActiveChange(true)}

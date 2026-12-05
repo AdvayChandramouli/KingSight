@@ -1,7 +1,7 @@
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { heroPhotograph } from '@/features/landing/media/ledger'
 import { cn } from '@/components/ui/cn'
-import { PhotoCaption } from './PhotoCaption'
+import { shortPhotoCredit } from './photoCredit'
 
 const ReliefStage = lazy(() =>
   import('@/features/landing/relief/ReliefStage').then((module) => ({
@@ -31,14 +31,19 @@ type Props = {
   property: Point | null
   neighbors: ReliefNeighbor[]
   onSceneFail: () => void
+  onModelChange?: (visible: boolean) => void
 }
 
 const SWAP = 'transition-opacity duration-[400ms] ease-out-expo motion-reduce:transition-none'
 
-export function PlaceStage({ enabled, showPhoto, showConnections, property, neighbors, onSceneFail }: Props) {
+export function PlaceStage({ enabled, showPhoto, showConnections, property, neighbors, onSceneFail, onModelChange }: Props) {
   const frame = useRef<HTMLDivElement>(null)
   const [painted, setPainted] = useState(false)
   const showModel = enabled && property != null && !showPhoto && painted
+
+  useEffect(() => {
+    onModelChange?.(showModel)
+  }, [showModel, onModelChange])
 
   useEffect(() => {
     const node = frame.current
@@ -51,8 +56,8 @@ export function PlaceStage({ enabled, showPhoto, showConnections, property, neig
   }, [enabled])
 
   return (
-    <figure id="landing-stage" className="flex h-full flex-col bg-fir lg:min-h-[calc(100dvh-5rem)]">
-      <div className="relative aspect-[4/5] max-h-[68dvh] min-h-[16rem] flex-1 sm:aspect-[16/10] lg:aspect-auto lg:max-h-none lg:min-h-[22rem]">
+    <div id="landing-stage" className="flex min-h-0 flex-col bg-fir lg:col-start-1 lg:row-start-1 lg:h-full">
+      <div className="relative h-48 sm:h-64 lg:h-full lg:min-h-[22rem]">
         <img
           src={heroPhotograph.src}
           alt={heroPhotograph.alt}
@@ -88,11 +93,11 @@ export function PlaceStage({ enabled, showPhoto, showConnections, property, neig
       {showModel ? (
         <p className="sr-only">Orientation model.</p>
       ) : (
-        <figcaption>
-          <PhotoCaption photo={heroPhotograph} />
-        </figcaption>
+        <p aria-hidden className="bg-canvas px-4 py-2 text-[0.8125rem] leading-snug text-ink-muted lg:hidden">
+          {shortPhotoCredit(heroPhotograph)}
+        </p>
       )}
-    </figure>
+    </div>
   )
 }
 

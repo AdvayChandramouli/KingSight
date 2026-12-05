@@ -7,13 +7,8 @@ import { formatSqft, formatUsd } from '@/lib/format'
 import { describeError } from '@/services/client'
 import { usePropertyList } from '@/services/queries'
 import type { PropertyRecord } from '@/services/types'
+import { EXPLORER_JOB, EXPLORER_STEPS } from './explorerJob'
 import { PanelShell } from './PanelStates'
-
-const STEPS = [
-  'Pick a property on the map or in the list.',
-  'Request its estimates — one from each model.',
-  'See what shaped them, and which homes the graph connects it to.',
-]
 
 /** Shown when nothing is selected, so the panel is never blank. */
 export function ExplorerIntro() {
@@ -22,8 +17,8 @@ export function ExplorerIntro() {
   return (
     <PanelShell>
       <div className="space-y-3 pt-2">
-        <h2 className="font-display text-[2rem] leading-tight font-semibold text-ink sm:text-[2.25rem]">
-          Explore a home’s value in context
+        <h2 className="hidden font-display text-[2rem] leading-tight font-semibold text-ink sm:text-[2.25rem] lg:block">
+          {EXPLORER_JOB}
         </h2>
         <p className="text-[0.95rem] text-ink-muted">
           Each property is a historical example from King County sales. Estimate it with two models, then see the
@@ -32,7 +27,7 @@ export function ExplorerIntro() {
       </div>
 
       <ol className="list-decimal space-y-2.5 pl-5 text-[0.95rem] text-ink marker:font-medium">
-        {STEPS.map((step) => (
+        {EXPLORER_STEPS.map((step) => (
           <li key={step} className="pl-1">
             {step}
           </li>

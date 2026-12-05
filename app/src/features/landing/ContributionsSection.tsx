@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { ModelTag } from '@/components/brand'
 import { cn } from '@/components/ui/cn'
 import { Notice } from '@/components/ui/Notice'
@@ -10,6 +11,7 @@ import { usePreviewExplanation } from './usePreviewEstimate'
 const MAX_ROWS = 5
 
 export function ContributionsSection() {
+  const { blocked } = usePreviewExplanation()
   return (
     <section aria-labelledby="contributions-title" className="border-t border-border">
       <div className="mx-auto grid max-w-[90rem] gap-12 px-6 py-16 sm:px-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20 lg:px-12 lg:py-24">
@@ -17,15 +19,23 @@ export function ContributionsSection() {
           <h2 id="contributions-title" className="max-w-[14ch] text-[2rem] font-medium tracking-tight text-ink sm:text-4xl">
             See what shaped the estimate
           </h2>
-          <p className="mt-5 max-w-[34rem] text-lg leading-relaxed text-ink">
-            These attributes pushed this model’s estimate higher or lower relative to its reference
-            prediction.
-          </p>
-          <p className="mt-4 max-w-[34rem] leading-relaxed text-ink-muted">
-            Contributions describe how the model behaved for this one estimate. They aren’t guaranteed
-            price changes: renovating a home wouldn’t necessarily move its price by the amount shown.
-            Attributes that tend to move together, like living area and bathrooms, can share importance.
-          </p>
+          {blocked ? (
+            <p className="mt-5 max-w-[34rem] text-lg leading-relaxed text-ink">
+              The preview couldn’t be loaded, so there isn’t an estimate to explain.
+            </p>
+          ) : (
+            <>
+              <p className="mt-5 max-w-[34rem] text-lg leading-relaxed text-ink">
+                These attributes pushed this model’s estimate higher or lower relative to its reference
+                prediction.
+              </p>
+              <p className="mt-4 max-w-[34rem] leading-relaxed text-ink-muted">
+                Contributions describe how the model behaved for this one estimate. They aren’t guaranteed
+                price changes: renovating a home wouldn’t necessarily move its price by the amount shown.
+                Attributes that tend to move together, like living area and bathrooms, can share importance.
+              </p>
+            </>
+          )}
         </div>
         <ContributionPanel />
       </div>
@@ -34,11 +44,20 @@ export function ContributionsSection() {
 }
 
 function ContributionPanel() {
-  const { explanation, model, loading, unavailable, previewId } = usePreviewExplanation()
+  const { explanation, model, loading, unavailable, blocked, previewId } = usePreviewExplanation()
   const data = explanation.data
 
   let body
-  if (unavailable || explanation.isError) {
+  if (blocked) {
+    body = (
+      <div>
+        <Notice tone="neutral" title="Preview unavailable" />
+        <Link to="/explore" className="mt-4 inline-flex min-h-11 items-center text-base font-medium text-ink underline underline-offset-4">
+          Explore properties
+        </Link>
+      </div>
+    )
+  } else if (unavailable || explanation.isError) {
     body = (
       <Notice
         tone="neutral"
@@ -68,14 +87,16 @@ function ContributionPanel() {
 
   return (
     <div className="rounded-sm border border-border bg-canvas px-5 py-5 sm:px-6">
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
-        <div>
-          <h3 className="text-xl font-medium text-ink">Property {previewId ?? '…'}</h3>
-          {model && <ModelTag model={model} className="mt-1" />}
+      {!blocked && (
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
+          <div>
+            <h3 className="text-xl font-medium text-ink">Property {previewId ?? '…'}</h3>
+            {model && <ModelTag model={model} className="mt-1" />}
+          </div>
+          <IllustrativeTag realLabel="Example explanation" />
         </div>
-        <IllustrativeTag realLabel="Example explanation" />
-      </div>
-      <div className="pt-2" aria-live="polite">
+      )}
+      <div className={blocked ? undefined : 'pt-2'} aria-live="polite">
         {body}
       </div>
     </div>

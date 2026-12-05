@@ -1,15 +1,13 @@
 [project]
 name = "kingsight"
 version = "0.1.0"
-description = "Add your description here"
+description = "Historical King County home estimates from a property-feature model and a neighborhood-graph model."
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
-    "catboost>=1.2.10",
     "fastapi>=0.115",
     "ipykernel>=7.4.0",
     "ipython>=9.17.1",
-    "lime>=0.2.0.1",
     "matplotlib>=3.11.2",
     "nbformat>=5.11.1",
     "numpy>=2.5.4",

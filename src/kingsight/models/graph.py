@@ -248,6 +248,29 @@ def build_training_edges(
     return edge_index, edge_weight
 
 
+def mask_training_edges(
+    edge_index: np.ndarray,
+    edge_weight: np.ndarray,
+    train_index: np.ndarray,
+    n_nodes: int,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Keep only edges where BOTH endpoints are in train_index.
+
+    Used during inductive training so held-out nodes send no messages.
+    Returns the same shapes as build_training_edges. Empty input or empty
+    train_index returns empty arrays.
+    """
+    if edge_index.shape[1] == 0 or len(train_index) == 0:
+        return np.zeros((2, 0), dtype=np.int64), np.zeros((0,), dtype=np.float32)
+    train_set = set(int(i) for i in train_index)
+    source, dest = edge_index[0], edge_index[1]
+    keep = np.array(
+        [int(s) in train_set and int(d) in train_set for s, d in zip(source, dest)],
+        dtype=bool,
+    )
+    return edge_index[:, keep], edge_weight[keep]
+
+
 class DegreeNormMP(nn.Module):
     """Self transform plus incoming messages scaled by ``w_ij / deg_i``."""
 

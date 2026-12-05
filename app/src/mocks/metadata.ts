@@ -154,4 +154,5 @@ export const MOCK_METADATA: Metadata = {
       'The neighborhood-graph model links each home to a few nearby homes that are similar in size and building grade. Those connections give the model context about its surroundings; they are not a list of comparable sales.',
   },
   metrics: null,
+  comparison: null,
 }

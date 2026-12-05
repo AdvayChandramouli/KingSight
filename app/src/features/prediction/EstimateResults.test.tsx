@@ -139,6 +139,34 @@ describe('EstimateResults', () => {
     expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument()
   })
 
+  it('shows the held-out comparison statement in the Compare models accordion when comparison data is present', async () => {
+    const current = view([success('xgboost', 523_400), success('gnn', 500_000)])
+    const metadataWithComparison = {
+      ...metadata,
+      comparison: {
+        held_out_count: 2162,
+        leader_model_id: 'xgboost' as const,
+        statement:
+          "On 2,162 held-out sales from May 2014–May 2015, the property-feature model's typical error is $65,310, lower than the neighborhood-graph model's $104,723.",
+      },
+    }
+    renderWith(<EstimateResults workflow={workflow({ current })} metadata={metadataWithComparison} />)
+    await userEvent.click(screen.getByRole('button', { name: /Compare models/ }))
+    expect(
+      screen.getByText(
+        "On 2,162 held-out sales from May 2014–May 2015, the property-feature model's typical error is $65,310, lower than the neighborhood-graph model's $104,723.",
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('does not show a comparison statement when comparison data is null', async () => {
+    const current = view([success('xgboost', 523_400), success('gnn', 500_000)])
+    // metadata has comparison: null by default
+    renderWith(<EstimateResults workflow={workflow({ current })} metadata={metadata} />)
+    await userEvent.click(screen.getByRole('button', { name: /Compare models/ }))
+    expect(screen.queryByText(/held-out sales/)).not.toBeInTheDocument()
+  })
+
   it('shows the sensitivity comparison for the same model version', () => {
     const edited = view([success('xgboost', 560_000, 'pred-2'), success('gnn', 520_000, 'pred-2')], {
       request: request({ source: 'edited', client_request_id: 'req-2', attributes: { ...request().attributes, sqft_living: 2400 } }),

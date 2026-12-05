@@ -32,10 +32,17 @@ export function ModelComparison({ view, metadata, stale }: Props) {
       value="compare-models"
     >
       <div className="@container space-y-4">
-        <p className="max-w-[65ch] text-sm text-ink-muted">
-          The two models read this home differently, so their estimates can differ. Comparing them shows how each
-          model behaves; a difference is not a measure of which one is right.
-        </p>
+        <div className="space-y-2">
+          <p className="max-w-[65ch] text-sm text-ink-muted">
+            The two models read this home differently, so their estimates can differ. Comparing them shows how each
+            model behaves; a difference is not a measure of which one is right.
+          </p>
+          {metadata.comparison && (
+            <p className="max-w-[65ch] text-sm text-ink-muted">
+              {metadata.comparison.statement}
+            </p>
+          )}
+        </div>
         <ul className="grid gap-3 @md:grid-cols-2">
           {outcomes.map((o) => (
             <li key={o.modelId}>

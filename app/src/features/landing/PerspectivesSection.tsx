@@ -63,6 +63,11 @@ export function PerspectivesSection() {
           </p>
           <IllustrativeTag realLabel={`Property ${previewId ?? 'example'}`} className="self-start justify-self-start" />
         </div>
+        {metadata.data?.comparison && (
+          <p className="mt-5 max-w-[44rem] text-sm text-ink-muted">
+            {metadata.data.comparison.statement}
+          </p>
+        )}
       </div>
     </section>
   )

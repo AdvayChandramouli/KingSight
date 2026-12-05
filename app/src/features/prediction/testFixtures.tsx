@@ -61,6 +61,7 @@ export const metadata: Metadata = {
   valuation_year_range: { min: 2014, max: 2015 },
   graph: { available: true, version: 'g1', rule_label: '8 nearest homes', description: 'Graph' },
   metrics: null,
+  comparison: null,
 }
 
 export const attributes: PropertyAttributes = {

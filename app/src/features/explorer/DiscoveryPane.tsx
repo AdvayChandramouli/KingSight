@@ -244,7 +244,7 @@ function MobileDiscoveryBar({
           <div className="flex items-center justify-between gap-3">
             <ClearFiltersButton api={api} />
             <Button className="min-h-11" onClick={() => setFiltersOpen(false)}>
-              {results.isPending ? 'Show properties' : `Show ${countText(results)}`}
+              {filterApplyLabel(results)}
             </Button>
           </div>
         }
@@ -253,6 +253,12 @@ function MobileDiscoveryBar({
       </Drawer>
     </div>
   )
+}
+
+function filterApplyLabel(results: DiscoveryResults): string {
+  if (results.isError && results.items.length === 0) return 'The list couldn’t load'
+  if (results.isPending) return 'Show properties'
+  return `Show ${countText(results)}`
 }
 
 function MapCapNote({ className }: { className?: string }) {

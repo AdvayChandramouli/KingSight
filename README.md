@@ -1,38 +1,47 @@
 # KingSight
 
-KingSight estimates what King County homes were worth in the May 2014–May 2015 sales market. A map shows the homes. Two models estimate each one: a property-feature model that reads the home itself, and a neighborhood-graph model that also reads nearby homes. The results are historical estimates, not today’s prices.
+KingSight estimates what King County homes sold for in the May 2014–May 2015 market. A map lists the held-out sales. Two models estimate each home: a property-feature model (XGBoost) and a neighborhood-graph model. The figures are historical estimates, not today’s prices.
 
-## Features
+The live site is [kingsight.vercel.app](https://kingsight.vercel.app). It runs the interface on built-in demo homes. The trained models run locally, with the API.
 
-**A recorded sale, then a historical estimate.** The landing preview opens on a real King County home, with its sale record beside an estimate from the property-feature model.
+## Result
 
-![Landing preview of property 9547205180 on an OpenStreetMap basemap, with a recorded sale of $696,000 and a historical estimate of $694,849](docs/images/preview.png)
+On 2,162 held-out sales (80/10/10 split, seed 42), the property-feature model has the lower error. Neighbor averages barely move it. The graph model, trained without test homes in the graph, is farther off. Latitude, longitude, and the dataset’s neighbor-size fields already carry most of the location signal.
 
-**The county, on a map.** The explorer lists held-out sales and plots them on OpenStreetMap. Filters for the list and the map stay in step.
+| Model | R² (log price) | Typical error |
+|---|---:|---:|
+| Linear regression | 0.785 | $115,995 |
+| XGBoost | 0.917 | $65,310 |
+| XGBoost + neighbor averages | 0.918 | $65,045 |
+| Graph, all homes in the training graph | 0.897 | $73,995 |
+| Graph, inductive | 0.816 | $104,723 |
 
-![Explorer with King County sales clustered around Seattle, a property list, and filters for living area and waterfront](docs/images/explorer.png)
+Slice breakdowns are in `artifacts/evaluation/report.json`. Regenerate them with `scripts/train_tabular.py`, `scripts/train_graph.py`, `scripts/evaluate_baselines.py`, and `scripts/evaluate_slices.py`.
 
-**Two models, and the homes the graph used.** Compare the property-feature estimate with the neighborhood-graph estimate, then see which nearby homes the graph connected.
+## Interface
 
-![Estimate for property 9547205180 comparing $694,849 from the property-feature model with $690,599 from the neighborhood-graph model, with eight connected homes drawn on the map](docs/images/estimate.png)
+The landing page opens on one recorded sale and the property-feature estimate.
 
-The landing page introduces the same historical market:
+![Landing page: a relief model of King County beside property 9547205180, sold for $696,000, with a historical estimate of $694,849](docs/images/landing.png)
 
-![KingSight landing page: Every home has a neighborhood story, for King County sales from 2014 to 2015](docs/images/landing.png)
+The explorer lists the 2,162 held-out sales and plots them on the map. Filters apply to both.
 
-- Estimates use US dollars and square feet, and they are labeled as 2014–2015 sales.
-- Homes are identified by dataset id, ZIP, and coordinates. The app does not show street addresses.
-- Feature contributions describe model behavior. Connected homes are graph context, not comparable sales.
-- A hypothetical home says which fields were imputed.
+![Explorer: King County sales on a map, a filterable list, and the three steps to estimate a home](docs/images/explorer.png)
 
-## Getting Started
+Compare both estimates. The held-out comparison is labeled as a test-set result, not a verdict on that one home.
 
-You need Python 3.13+, [uv](https://docs.astral.sh/uv/), and Node.js.
+![Property 9547205180 with a $694,849 property-feature estimate and the model comparison open](docs/images/estimate.png)
+
+Homes are identified by dataset id, ZIP, and coordinates. The app does not show street addresses. Feature contributions describe the model. Connected homes are graph context, not comparable sales.
+
+## Run locally
+
+You need Python 3.13+, [uv](https://docs.astral.sh/uv/), and Node.js. The CSVs, the split, and the trained models are already in the repo.
 
 ```bash
 uv sync
 PYTHONPATH=src uv run python scripts/export_catalog.py
-PYTHONPATH=src uv run uvicorn kingsight.api.main:app --reload --port 8000
+PYTHONPATH=src uv run uvicorn kingsight.api.main:app --port 8000
 ```
 
 In another terminal:
@@ -43,14 +52,12 @@ npm install
 VITE_DATA_MODE=api VITE_API_BASE_URL=http://127.0.0.1:8000 npm run dev
 ```
 
-Open [http://127.0.0.1:5173](http://127.0.0.1:5173). The API allows that origin and `http://localhost:5173`.
+Open [http://127.0.0.1:5173](http://127.0.0.1:5173). `export_catalog.py` builds the SQLite catalog. It does not retrain the models.
 
-The source CSVs, the train/validation/test split, the scaler, and the trained XGBoost and graph models are already in the repository. `export_catalog.py` builds the local SQLite catalog the API reads. It does not retrain the models.
-
-To run the interface without the API, skip the Python commands and use `cd app && npm install && npm run dev`. That mode uses built-in demo properties.
+To use demo homes instead, skip the Python commands and run `cd app && npm install && npm run dev`.
 
 ## Acknowledgements
 
-- Sales come from the [House Sales in King County](https://www.kaggle.com/datasets/harlfoxem/housesalesprediction) dataset published on Kaggle by harlfoxem. KingSight uses the May 2014–May 2015 sales in that file.
-- The basemap is [OpenFreeMap](https://openfreemap.org/) Positron, built from [OpenStreetMap](https://www.openstreetmap.org/copyright) data. © OpenStreetMap contributors.
-- Property-feature estimates use [XGBoost](https://xgboost.readthedocs.io/). Neighborhood-graph estimates use a small message-passing model on [PyTorch](https://pytorch.org/).
+- Sales: [House Sales in King County](https://www.kaggle.com/datasets/harlfoxem/housesalesprediction) by harlfoxem, May 2014–May 2015.
+- Basemap: [OpenFreeMap](https://openfreemap.org/) Positron, from [OpenStreetMap](https://www.openstreetmap.org/copyright). © OpenStreetMap contributors.
+- Models: [XGBoost](https://xgboost.readthedocs.io/) and a small message-passing network on [PyTorch](https://pytorch.org/).

@@ -177,16 +177,36 @@ function GraphRule({ metadata, loading }: { metadata: Metadata | undefined; load
 
 const number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 3 })
 
+const MODEL_ORDER: Record<string, number> = { xgboost: 0, gnn: 1 }
+const METRIC_ORDER: Record<string, number> = { mae_usd: 0, rmse_usd: 1, r2_log: 2, rmse_log: 3, mae_log: 4 }
+
+function sortedMetrics(metrics: VerifiedMetric[]): VerifiedMetric[] {
+  return [...metrics].sort((a, b) => {
+    const ma = MODEL_ORDER[a.model_id] ?? 99
+    const mb = MODEL_ORDER[b.model_id] ?? 99
+    if (ma !== mb) return ma - mb
+    const na = METRIC_ORDER[a.name] ?? 99
+    const nb = METRIC_ORDER[b.name] ?? 99
+    return na - nb
+  })
+}
+
 function Metrics({ metrics, metadata }: { metrics: VerifiedMetric[]; metadata: Metadata }) {
   const nameOf = (id: string) => metadata.models.find((m) => m.id === id)?.perspective_label ?? id
+  const sorted = sortedMetrics(metrics)
   return (
     <Section icon={BarChart3} title="How the models were evaluated">
+      {metadata.comparison && (
+        <p className="text-sm text-ink-muted">
+          {metadata.comparison.statement}
+        </p>
+      )}
       <p>
         These figures were supplied with the models. Each one names the homes it was measured on, the
         price scale used, and where it comes from.
       </p>
       <dl className="divide-y divide-border border border-border bg-surface">
-        {metrics.map((m) => (
+        {sorted.map((m) => (
           <div key={`${m.model_id}-${m.name}`} className="px-4 py-3">
             <dt className="text-sm text-ink-muted">
               {nameOf(m.model_id)} · {m.name}

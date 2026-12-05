@@ -94,7 +94,7 @@ export function ResultsList({ results, onSelect, onClearFilters, className }: Pr
   if (isError && items.length === 0) {
     return (
       <Notice tone="error" role="alert" title="Properties couldn’t load" onRetry={() => void refetch()} className={className}>
-        Check your connection and try again. The map stays available.
+        Check your connection and try again.
       </Notice>
     )
   }

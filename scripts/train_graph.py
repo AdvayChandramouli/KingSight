@@ -18,6 +18,7 @@ from kingsight.models.graph import (
     TwoLayerGCN,
     build_training_edges,
     default_artifact_dir,
+    mask_training_edges,
     regression_metrics,
     repo_root,
     save_gnn_artifacts,
@@ -103,8 +104,16 @@ def train() -> None:
     zip_std = float(features[train_idx, 0].std())
     model_features = standardize_zipcode(features, zip_mean, zip_std)
     edge_index, edge_weight = build_training_edges(latitudes, longitudes, model_features)
+    # Inductive: drop any edge whose endpoint is outside the training index.
+    # Held-out nodes are attached only for the final eval forward pass.
+    train_edge_index, train_edge_weight = mask_training_edges(
+        edge_index, edge_weight, train_idx, len(frame)
+    )
+    index_train_t = torch.from_numpy(np.ascontiguousarray(train_edge_index))
+    weight_train_t = torch.from_numpy(np.ascontiguousarray(train_edge_weight))
     print(
         f"nodes={len(frame)} directed_edges={edge_index.shape[1]} "
+        f"train_edges={train_edge_index.shape[1]} "
         f"train={len(train_idx)} val={len(val_idx)} test={len(test_idx)}"
     )
 
@@ -132,7 +141,7 @@ def train() -> None:
     for epoch in range(1, MAX_EPOCHS + 1):
         net.train()
         optimizer.zero_grad(set_to_none=True)
-        prediction = net(feature_t, index_t, weight_t)
+        prediction = net(feature_t, index_train_t, weight_train_t)
         loss = loss_fn(prediction[train_t], target_t[train_t])
         loss.backward()
         optimizer.step()
@@ -140,7 +149,7 @@ def train() -> None:
 
         net.eval()
         with torch.no_grad():
-            prediction = net(feature_t, index_t, weight_t)
+            prediction = net(feature_t, index_train_t, weight_train_t)
             val_err = prediction[val_t] - target_t[val_t]
             val_rmse = float(torch.sqrt(torch.mean(val_err**2)))
         improved = val_rmse < best_val - 1e-5
@@ -195,6 +204,7 @@ def train() -> None:
         "patience": PATIENCE,
         "optimizer": "adam",
         "loss": "mse on train indices only; static graph over all homes",
+        "training": "inductive: edges with either endpoint outside the training index are dropped while fitting; val and test nodes attach only for the reported forward pass",
         "coordinates": "raw lat/long from data/kc_house_data.csv joined by row-aligned id",
         "features": "data/kc_cleaned_data.csv in FEATURE_ORDER; zipcode standardized on the train split",
         "comparison_note": "Test metrics describe this GNN only. They are not a claim to beat XGBoost.",

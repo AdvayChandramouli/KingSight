@@ -232,6 +232,37 @@ def _tabular_or_mean(features: np.ndarray, train_mean: float) -> tuple[np.ndarra
     return np.full(features.shape[0], train_mean, dtype=np.float64), "train mean"
 
 
+def test_mask_training_edges_drops_held_out_endpoints() -> None:
+    """Edges touching non-train nodes are removed."""
+    from kingsight.models.graph import mask_training_edges
+
+    # 6-node graph: nodes 0-5
+    # Edges: 0-1, 0-3, 1-2, 2-4, 3-5, 4-5 (symmetric means doubled)
+    pairs = [(0,1),(0,3),(1,2),(2,4),(3,5),(4,5)]
+    src = np.array([s for s,d in pairs] + [d for s,d in pairs], dtype=np.int64)
+    dst = np.array([d for s,d in pairs] + [s for s,d in pairs], dtype=np.int64)
+    ei = np.vstack([src, dst])
+    ew = np.ones(len(src), dtype=np.float32)
+
+    # Train on {0,1,2}: only edge 1-2 (and its reverse 2-1) has both endpoints in train
+    train_idx = np.array([0, 1, 2], dtype=np.int64)
+    masked_ei, masked_ew = mask_training_edges(ei, ew, train_idx, 6)
+    # Both endpoints in {0,1,2}: 0-1, 1-0, 1-2, 2-1
+    assert masked_ei.shape[1] == 4, f"expected 4 edges, got {masked_ei.shape[1]}"
+    assert set(map(tuple, masked_ei.T.tolist())) == {(0,1),(1,0),(1,2),(2,1)}
+
+    # Full train: all edges kept
+    full_idx = np.arange(6, dtype=np.int64)
+    full_ei, full_ew = mask_training_edges(ei, ew, full_idx, 6)
+    assert full_ei.shape[1] == len(src)
+
+    # Empty edge_index: returns empty
+    empty_ei, empty_ew = mask_training_edges(
+        np.zeros((2,0), dtype=np.int64), np.zeros(0, dtype=np.float32), train_idx, 6
+    )
+    assert empty_ei.shape[1] == 0
+
+
 def _pairwise_meters(
     lat1: np.ndarray,
     lon1: np.ndarray,

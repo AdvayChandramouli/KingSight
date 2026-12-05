@@ -33,7 +33,7 @@ export function NotFoundPage() {
             </Link>
           </div>
         </div>
-        <div className="mt-14 h-44 overflow-hidden rounded-[18px] border border-border/70 sm:h-56 lg:mt-auto lg:h-64">
+        <div className="mt-14 h-44 overflow-hidden rounded-lg border border-border/70 sm:h-56 lg:mt-auto lg:h-64">
           <ShorelineArt />
         </div>
       </main>

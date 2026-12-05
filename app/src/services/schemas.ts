@@ -176,6 +176,13 @@ export const metadataSchema = z.object({
       }),
     )
     .nullable(),
+  comparison: z
+    .object({
+      held_out_count: z.number().int(),
+      leader_model_id: z.enum(['xgboost', 'gnn']),
+      statement: z.string(),
+    })
+    .nullable(),
 })
 
 export const healthSchema = z.object({

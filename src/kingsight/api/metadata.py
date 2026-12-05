@@ -214,6 +214,45 @@ def coverage_region() -> dict:
     return {**region, "checker": checker if callable(checker) else None}
 
 
+def _load_comparison(settings: Settings) -> dict | None:
+    """Load the held-out model comparison from the evaluation report.
+    Returns None if the report is missing or malformed."""
+    report_path = settings.xgboost_dir.parent / "evaluation" / "report.json"
+    report = read_json(report_path)
+    if not report:
+        return None
+    models = report.get("models", {})
+    xgb = models.get("xgboost", {})
+    gnn = models.get("gnn_inductive", {})
+    xgb_mae = _finite(xgb.get("mae_usd"))
+    gnn_mae = _finite(gnn.get("mae_usd"))
+    n = report.get("n_test")
+    leader = report.get("leader_model_id")
+    if xgb_mae is None or gnn_mae is None or not n or not leader:
+        return None
+    if leader == "xgboost":
+        statement = (
+            f"On {n:,} held-out sales from May 2014\u2013May 2015, "
+            f"the property-feature model\u2019s typical error is "
+            f"${xgb_mae:,.0f}, lower than the "
+            f"neighborhood-graph model\u2019s ${gnn_mae:,.0f}."
+        )
+        leader_id: str = "xgboost"
+    else:
+        statement = (
+            f"On {n:,} held-out sales from May 2014\u2013May 2015, "
+            f"the neighborhood-graph model\u2019s typical error is "
+            f"${gnn_mae:,.0f}, lower than the "
+            f"property-feature model\u2019s ${xgb_mae:,.0f}."
+        )
+        leader_id = "gnn"
+    return {
+        "held_out_count": int(n),
+        "leader_model_id": leader_id,
+        "statement": statement,
+    }
+
+
 def build_metadata(settings: Settings) -> dict:
     xgb_manifest = read_json(settings.xgboost_dir / "manifest.json")
     gnn_manifest = read_json(settings.gnn_dir / "manifest.json")
@@ -267,4 +306,5 @@ def build_metadata(settings: Settings) -> dict:
         "valuation_year_range": {"min": VALUATION_YEAR_MIN, "max": VALUATION_YEAR_MAX},
         "graph": graph_metadata(settings),
         "metrics": metrics or None,
+        "comparison": _load_comparison(settings),
     }

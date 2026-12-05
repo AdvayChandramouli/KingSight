@@ -42,23 +42,45 @@ export function SaleColumn({
   const result = resultFor(prediction.data, model?.id ?? null)
 
   return (
-    <div className="flex flex-col justify-center bg-canvas px-6 py-10 sm:px-10 lg:px-12 lg:py-14">
+    <div className="flex flex-col justify-center bg-canvas px-6 pt-8 pb-10 sm:px-10 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:px-12 lg:py-14">
       <p className="text-[0.8125rem] font-medium text-ink">King County · May 2014–May 2015</p>
       <h1
         id="hero-title"
-        className="mt-8 max-w-[11em] text-[2.6rem] leading-[1.02] font-medium tracking-[-0.03em] text-ink sm:text-5xl lg:text-[3.25rem]"
+        className="mt-4 max-w-[11em] text-[2.6rem] leading-[1.02] font-medium tracking-[-0.03em] text-ink sm:text-5xl lg:mt-8 lg:text-[3.25rem]"
       >
         Two readings of one sale.
       </h1>
+
+      <div className="mt-6 flex flex-wrap items-center gap-3">
+        <Link to="/explore" className={inkButton}>
+          Explore properties
+          <ArrowRight aria-hidden className="size-4" />
+        </Link>
+        <a href="#how-it-works" className={lineButton}>
+          How it works
+        </a>
+      </div>
+
+      {scene && (
+        <div className="mt-4 flex flex-wrap gap-2">
+          <button type="button" className={sceneButton} aria-pressed={showConnections} aria-controls="landing-stage" onClick={onToggleConnections}>
+            Show connections
+          </button>
+          <button type="button" className={sceneButton} aria-pressed={showPhoto} aria-controls="landing-stage" onClick={onTogglePhoto}>
+            {showPhoto ? 'See the model' : 'See the photograph'}
+          </button>
+        </div>
+      )}
+
       <div className="mt-6 flex flex-col items-start gap-2">
         <HistoricalLabel />
-        <IllustrativeTag realLabel="Example property" mockLabel="Illustrative preview · demo data" />
+        {!blocked && <IllustrativeTag realLabel="Example property" mockLabel="Illustrative preview · demo data" />}
       </div>
 
       <div className="mt-8 border-t border-border pt-6">
         {blocked ? (
           <Notice tone="neutral" title="Preview unavailable">
-            This example couldn’t be loaded right now. You can still browse every example in the explorer.
+            The preview couldn’t be loaded. Use Explore properties to continue.
           </Notice>
         ) : (
           <SaleFacts
@@ -90,47 +112,30 @@ export function SaleColumn({
         )}
       </div>
 
-      <p className="mt-6 max-w-[38rem] text-base leading-relaxed text-ink">
-        The graph reading also uses homes connected to this one.
-      </p>
-      {neighbors.length > 0 && (
-        <ul aria-label="Connected homes" className="mt-3 max-w-[38rem] space-y-1 text-sm text-ink">
-          {neighbors.map((neighbor) => (
-            <li key={neighbor.property.id}>
-              <span className="font-mono">{neighbor.property.id}</span>
-              <span className="text-ink-muted">
-                {' '}
-                · {neighbor.property.zipcode ? `ZIP ${neighbor.property.zipcode}` : 'ZIP unavailable'}
-              </span>
-            </li>
-          ))}
-        </ul>
+      {!blocked && (
+        <>
+          <p className="mt-6 max-w-[38rem] text-base leading-relaxed text-ink">
+            The graph reading also uses homes connected to this one.
+          </p>
+          {neighbors.length > 0 && (
+            <ul aria-label="Connected homes" className="mt-3 max-w-[38rem] space-y-1 text-sm text-ink">
+              {neighbors.map((neighbor) => (
+                <li key={neighbor.property.id}>
+                  <span className="font-mono">{neighbor.property.id}</span>
+                  <span className="text-ink-muted">
+                    {' '}
+                    · {neighbor.property.zipcode ? `ZIP ${neighbor.property.zipcode}` : 'ZIP unavailable'}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
       )}
       <p className="mt-4 max-w-[38rem] text-sm leading-relaxed text-ink-muted">
         Values describe that historical market, not what homes are worth today.
         {mode === 'mock' && ' In this demo, properties and estimates are illustrative.'}
       </p>
-
-      <div className="mt-8 flex flex-wrap items-center gap-3">
-        <Link to="/explore" className={inkButton}>
-          Explore properties
-          <ArrowRight aria-hidden className="size-4" />
-        </Link>
-        <a href="#how-it-works" className={lineButton}>
-          How it works
-        </a>
-      </div>
-
-      {scene && (
-        <div className="mt-4 flex flex-wrap gap-2">
-          <button type="button" className={sceneButton} aria-pressed={showConnections} aria-controls="landing-stage" onClick={onToggleConnections}>
-            Show connections
-          </button>
-          <button type="button" className={sceneButton} aria-pressed={showPhoto} aria-controls="landing-stage" onClick={onTogglePhoto}>
-            {showPhoto ? 'See the model' : 'See the photograph'}
-          </button>
-        </div>
-      )}
     </div>
   )
 }

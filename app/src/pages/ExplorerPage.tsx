@@ -1,4 +1,3 @@
-import { List, Map as MapIcon } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useBlocker, type Location } from 'react-router'
 import { DemoBadge, HistoricalLabel } from '@/components/brand'
@@ -11,6 +10,7 @@ import { ExplorerProvider } from '@/features/explorer/ExplorerProvider'
 import { useExplorer } from '@/features/explorer/explorerState'
 import { HowItWorksDrawer } from '@/features/howItWorks/HowItWorksDrawer'
 import { DetailsPanel } from '@/features/property/DetailsPanel'
+import { EXPLORER_JOB, EXPLORER_STEPS } from '@/features/property/explorerJob'
 import { useDataMode } from '@/services/context'
 
 export function ExplorerPage() {
@@ -56,33 +56,37 @@ function ExplorerWorkspace() {
 
   return (
     <>
-      <div className="border-b border-border bg-canvas px-4 py-2 lg:hidden">
-        <SegmentedControl
-          label="Explorer view"
-          size="sm"
-          className="flex w-full"
-          value={mobileView}
-          onChange={setMobileView}
-          options={[
-            {
-              value: 'map',
-              label: (
-                <>
-                  <MapIcon aria-hidden className="size-4" /> Map &amp; list
-                </>
-              ),
-            },
-            {
-              value: 'details',
-              label: (
-                <>
-                  <List aria-hidden className="size-4" />
-                  {mode === 'create' ? 'Details · New property' : selectedId ? `Details · ${selectedId}` : 'Details'}
-                </>
-              ),
-            },
-          ]}
-        />
+      <div className="border-b border-border bg-canvas px-4 pt-3 pb-3 lg:border-0 lg:bg-transparent lg:p-0">
+        <h1 className="font-display text-[1.5rem] leading-tight text-ink lg:sr-only">{EXPLORER_JOB}</h1>
+        <div className="lg:hidden">
+          {mobileView !== 'details' && (
+            <ol className="mt-2 list-decimal space-y-1 pl-5 text-[0.8125rem] leading-snug text-ink marker:font-medium">
+              {EXPLORER_STEPS.map((step) => (
+                <li key={step} className="pl-1">
+                  {step}
+                </li>
+              ))}
+            </ol>
+          )}
+          <SegmentedControl
+            label="Explorer view"
+            size="sm"
+            className="mt-3 flex w-full"
+            value={mobileView}
+            onChange={setMobileView}
+            options={[
+              { value: 'map', label: 'Browse' },
+              {
+                value: 'details',
+                label: (
+                  <span className="min-w-0 truncate">
+                    {mode === 'create' ? 'Details · New property' : selectedId ? `Details · ${selectedId}` : 'Details'}
+                  </span>
+                ),
+              },
+            ]}
+          />
+        </div>
       </div>
       <main
         id="main"

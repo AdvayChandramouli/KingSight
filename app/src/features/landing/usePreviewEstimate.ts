@@ -67,6 +67,7 @@ export function usePreviewExplanation() {
     previewHref,
     loading: !unavailable && (loading || explanation.isPending),
     unavailable,
+    blocked,
   }
 }
 

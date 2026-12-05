@@ -198,6 +198,18 @@ function addOverlay(map: MapLibre, coverage: MapEngineProps['coverage']) {
       paint: { 'circle-radius': 11, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': color.brass, 'circle-stroke-width': 2 },
     },
     {
+      id: 'ks-points-hit',
+      type: 'circle',
+      source: 'ks-properties',
+      filter: ['!', ['has', 'point_count']],
+      paint: {
+        'circle-radius': 12,
+        'circle-color': color.ink,
+        'circle-opacity': 0,
+        'circle-stroke-width': 0,
+      },
+    },
+    {
       id: 'ks-points',
       type: 'circle',
       source: 'ks-properties',
@@ -375,7 +387,7 @@ export function MapLibreMap(props: MapEngineProps) {
           map.easeTo({ center, zoom: zoom + 0.25, duration: latest.current.reducedMotion ? 0 : 400 })
         })
       })
-      map.on('click', 'ks-points', (e: MapLayerMouseEvent) => {
+      map.on('click', 'ks-points-hit', (e: MapLayerMouseEvent) => {
         if (latest.current.mode === 'create') return
         const id = e.features?.[0]?.properties?.id as string | undefined
         if (id) latest.current.onSelect(id)
@@ -387,7 +399,7 @@ export function MapLibreMap(props: MapEngineProps) {
         if (neighbor) latest.current.onInspectNeighbor(neighbor)
       })
       for (const [layer, kind] of [
-        ['ks-points', 'record'],
+        ['ks-points-hit', 'record'],
         ['ks-neighbors', 'neighbor'],
       ] as const) {
         map.on('mousemove', layer, (e: MapLayerMouseEvent) => {

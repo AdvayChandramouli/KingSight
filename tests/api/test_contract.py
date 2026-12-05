@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import pytest
 
@@ -219,3 +220,69 @@ def test_unknown_route_uses_error_body(client):
     assert response.status_code == 404
     assert response.json()["code"] == "not_found"
     assert response.json()["retryable"] is False
+
+
+def test_comparison_present_when_report_exists(tmp_path, monkeypatch):
+    """comparison.statement contains both MAE values when report.json is present."""
+    from kingsight.api.metadata import build_metadata
+    from kingsight.api.settings import Settings
+
+    report = {
+        "split": "test",
+        "n_test": 100,
+        "seed": 42,
+        "models": {
+            "xgboost": {"mae_usd": 10000.0},
+            "gnn_inductive": {"mae_usd": 12000.0},
+        },
+        "leader_model_id": "xgboost",
+    }
+    eval_dir = tmp_path / "evaluation"
+    eval_dir.mkdir()
+    (eval_dir / "report.json").write_text(json.dumps(report))
+
+    xgb_dir = tmp_path / "xgboost"
+    xgb_dir.mkdir()
+    import shutil
+    real_xgb = Path("artifacts/xgboost/manifest.json")
+    if real_xgb.exists():
+        shutil.copy(real_xgb, xgb_dir / "manifest.json")
+
+    settings = Settings(
+        repo_root=tmp_path,
+        artifact_dir=tmp_path,
+        catalog_path=tmp_path / "catalog" / "properties.sqlite",
+        scaler_path=tmp_path / "preprocessing" / "scaler.json",
+        xgboost_dir=xgb_dir,
+        gnn_dir=tmp_path / "gnn",
+        data_csv=tmp_path / "kc_house_data.csv",
+        cors_origins=["http://localhost:5173"],
+        log_level="INFO",
+    )
+    result = build_metadata(settings)
+    assert result["comparison"] is not None
+    c = result["comparison"]
+    assert c["leader_model_id"] == "xgboost"
+    assert "$10,000" in c["statement"]
+    assert "$12,000" in c["statement"]
+    assert "100" in c["statement"]
+
+
+def test_comparison_null_when_report_missing(tmp_path):
+    """comparison is null when report.json does not exist."""
+    from kingsight.api.metadata import build_metadata
+    from kingsight.api.settings import Settings
+
+    settings = Settings(
+        repo_root=tmp_path,
+        artifact_dir=tmp_path,
+        catalog_path=tmp_path / "catalog" / "properties.sqlite",
+        scaler_path=tmp_path / "preprocessing" / "scaler.json",
+        xgboost_dir=tmp_path / "xgboost",
+        gnn_dir=tmp_path / "gnn",
+        data_csv=tmp_path / "kc_house_data.csv",
+        cors_origins=["http://localhost:5173"],
+        log_level="INFO",
+    )
+    result = build_metadata(settings)
+    assert result["comparison"] is None

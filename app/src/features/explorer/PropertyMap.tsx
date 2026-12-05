@@ -65,7 +65,7 @@ export function PropertyMap({ insetLeft, insetBottom, onInspectNeighbor }: Props
     return (
       <div className="absolute inset-0 flex items-center justify-center bg-land p-6" style={{ paddingLeft: insetLeft + 24 }}>
         <Notice tone="error" title="The map couldn’t load its coverage area" onRetry={() => void metadata.refetch()} className="max-w-sm bg-surface">
-          The property list still works while the map is unavailable.
+          Check your connection and try again.
         </Notice>
       </div>
     )

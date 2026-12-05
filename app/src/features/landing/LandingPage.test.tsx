@@ -83,6 +83,19 @@ describe('LandingPage', () => {
     expect(within(row).getByText(/^[+−]/)).toBeInTheDocument()
   })
 
+  it('draws the home diagram inside the how-it-works column', () => {
+    renderWithApp(<LandingPage />)
+    const section = document.getElementById('how-it-works')!
+    const figure = section.querySelector('figure')!
+    const diagram = figure.querySelector('svg')
+    const caption = figure.querySelector('figcaption')
+    expect(diagram).not.toBeNull()
+    expect(diagram).toHaveAttribute('viewBox', '0 0 520 440')
+    expect(caption).toHaveTextContent('A pin for one sale on a planning model. Not a map, and not a street address.')
+    expect(figure.contains(caption)).toBe(true)
+    expect(figure.querySelector('[class*="min-h-full"]')).toBeNull()
+  })
+
   it('credits the dataset and states the appraisal disclaimer', () => {
     renderWithApp(<LandingPage />)
     const footer = screen.getByRole('contentinfo')

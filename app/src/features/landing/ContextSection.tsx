@@ -1,5 +1,6 @@
 import { House, MapPin, Network } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import { ContextDiagram } from './art/ContextDiagram'
 
 const ITEMS: { title: string; body: string; icon: LucideIcon; tone: string }[] = [
   {
@@ -26,12 +27,9 @@ export function ContextSection() {
   return (
     <section id="how-it-works" aria-labelledby="context-title" className="scroll-mt-8 border-t border-border">
       <div className="mx-auto grid max-w-[90rem] lg:grid-cols-[minmax(16rem,0.7fr)_minmax(0,1.3fr)]">
-        <figure className="border-b border-border bg-basswood lg:border-r lg:border-b-0">
-          <div className="flex min-h-56 flex-col items-start justify-end gap-4 px-6 py-10 sm:px-8 lg:min-h-full lg:px-10">
-            <span aria-hidden className="relative block size-3 rounded-full bg-brass ring-4 ring-canvas">
-              <span className="absolute top-3 left-1/2 h-8 w-px -translate-x-1/2 bg-brass" />
-            </span>
-            <p className="text-sm font-medium text-fir">Preview home</p>
+        <figure className="flex flex-col border-b border-border bg-basswood lg:border-r lg:border-b-0">
+          <div className="flex min-h-56 flex-1 items-center px-6 py-8 sm:px-8 lg:px-10">
+            <ContextDiagram />
           </div>
           <figcaption className="bg-canvas px-6 py-4 text-sm leading-relaxed text-ink sm:px-8 lg:px-10">
             A pin for one sale on a planning model. Not a map, and not a street address.

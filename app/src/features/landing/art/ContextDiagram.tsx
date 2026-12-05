@@ -1,4 +1,18 @@
-import { ART, wavePath } from './geometry'
+import { wavePath } from './geometry'
+
+const field = 'var(--color-basswood)'
+const water = 'var(--color-water)'
+const mark = 'var(--color-deep-blue)'
+const lot = 'var(--color-sand)'
+const canopy = 'var(--color-fir)'
+const link = 'var(--color-clay)'
+const connectedFill = 'var(--color-clay-soft)'
+const connectedStroke = 'var(--color-clay)'
+const plainFill = 'var(--color-surface)'
+const plainStroke = 'var(--color-border)'
+const home = 'var(--color-ink)'
+const pin = 'var(--color-brass)'
+const paper = 'var(--color-surface)'
 
 type Lot = { x: number; y: number; w: number; h: number; house: [number, number, number, number]; kind: Kind }
 type Kind = 'target' | 'connected' | 'plain'
@@ -62,23 +76,23 @@ const CANOPIES: [x: number, y: number, r: number][] = [
 export function ContextDiagram() {
   return (
     <svg aria-hidden focusable="false" viewBox="0 0 520 440" className="block h-auto w-full">
-      <rect width="520" height="440" fill={ART.sandSoft} />
-      <path d="M396 440C412 404 452 382 520 370V440Z" fill={ART.water} />
-      <g fill="none" stroke={ART.deepBlue} strokeOpacity="0.25" strokeWidth="1.1" strokeLinecap="round">
+      <rect width="520" height="440" fill={field} />
+      <path d="M396 440C412 404 452 382 520 370V440Z" fill={water} />
+      <g fill="none" stroke={mark} strokeOpacity="0.35" strokeWidth="1.1" strokeLinecap="round">
         <path d={wavePath(440, 404, 60, 20, 1.2)} />
         <path d={wavePath(420, 420, 90, 20, 1.2)} />
       </g>
 
       {LOTS.map((l) => (
-        <rect key={`${l.x}-${l.y}`} x={l.x} y={l.y} width={l.w} height={l.h} rx="7" fill={ART.land} />
+        <rect key={`${l.x}-${l.y}`} x={l.x} y={l.y} width={l.w} height={l.h} rx="7" fill={lot} />
       ))}
-      <g fill={ART.evergreen} opacity="0.16">
+      <g fill={canopy} opacity="0.16">
         {CANOPIES.map(([x, y, r]) => (
           <circle key={`${x}-${y}`} cx={x} cy={y} r={r} />
         ))}
       </g>
 
-      <g stroke={ART.deepBlue} strokeOpacity="0.45" strokeWidth="1">
+      <g stroke={mark} strokeOpacity="0.45" strokeWidth="1">
         {Array.from({ length: 19 }, (_, i) => (
           <path key={`t${i}`} d={`M${18 + i * 26} 0v${i % 4 === 0 ? 9 : 5}`} />
         ))}
@@ -86,12 +100,12 @@ export function ContextDiagram() {
           <path key={`l${i}`} d={`M0 ${18 + i * 26}h${i % 4 === 0 ? 9 : 5}`} />
         ))}
       </g>
-      <g stroke={ART.deepBlue} strokeOpacity="0.6" strokeWidth="1.2" strokeDasharray="3 4">
+      <g stroke={mark} strokeOpacity="0.6" strokeWidth="1.2" strokeDasharray="3 4">
         <path d={`M${CENTER.x} 12V${ty - 6}`} />
         <path d={`M12 ${CENTER.y}H${tx - 6}`} />
       </g>
 
-      <g fill="none" stroke={ART.clay} strokeWidth="1.8" strokeDasharray="5 4" strokeLinecap="round">
+      <g fill="none" stroke={link} strokeWidth="1.8" strokeDasharray="5 4" strokeLinecap="round">
         {LOTS.filter((l) => l.kind === 'connected').map((l) => {
           const c = center(l)
           return <path key={`${l.x}-${l.y}`} d={`M${CENTER.x} ${CENTER.y}L${c.x} ${c.y}`} />
@@ -109,20 +123,28 @@ export function ContextDiagram() {
             width={w}
             height={h}
             rx="3"
-            fill={l.kind === 'connected' ? ART.claySoft : ART.surface}
-            stroke={l.kind === 'connected' ? ART.clay : '#D8D8CE'}
+            fill={l.kind === 'connected' ? connectedFill : plainFill}
+            stroke={l.kind === 'connected' ? connectedStroke : plainStroke}
             strokeWidth={l.kind === 'connected' ? 2 : 1.2}
           />
         )
       })}
 
-      <rect x={tx} y={ty} width={tw} height={th} rx="3" fill={ART.evergreen} />
-      <path d={`M${tx + 6} ${ty + th / 2}H${tx + tw - 6}`} stroke={ART.surface} strokeOpacity="0.5" strokeWidth="1" />
-      <g stroke={ART.evergreen} strokeWidth="1.3" fill="none">
+      <rect x={tx} y={ty} width={tw} height={th} rx="3" fill={home} />
+      <path d={`M${tx + 6} ${ty + th / 2}H${tx + tw - 6}`} stroke={paper} strokeOpacity="0.5" strokeWidth="1" />
+      <g stroke={home} strokeWidth="1.3" fill="none">
         <path d={`M${tx} ${ty + th + 9}H${tx + tw}M${tx} ${ty + th + 5}v8M${tx + tw} ${ty + th + 5}v8`} />
         <path d={`M${tx + tw + 9} ${ty}V${ty + th}M${tx + tw + 5} ${ty}h8M${tx + tw + 5} ${ty + th}h8`} />
       </g>
-      <circle cx={CENTER.x} cy={CENTER.y} r="4.5" fill={ART.surface} stroke={ART.deepBlue} strokeWidth="1.6" />
+      <rect
+        x={CENTER.x - 4.5}
+        y={CENTER.y - 4.5}
+        width="9"
+        height="9"
+        fill={pin}
+        stroke={paper}
+        strokeWidth="1.6"
+      />
     </svg>
   )
 }

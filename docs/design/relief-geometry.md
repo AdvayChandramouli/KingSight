@@ -1,6 +1,6 @@
 # King County relief geometry
 
-This is the coordinate set for the landing relief stage. The same arrays are copied into `app/src/features/landing/relief/geometry.ts` and `project.ts`. The scene does not download GIS at runtime.
+The landing no longer renders this terrain. Place is the photographs in `app/public/photography/`. This note keeps the coordinate set that the retired scene used.
 
 **Depiction for orientation. Homes in this dataset are coordinates, not buildings.**
 

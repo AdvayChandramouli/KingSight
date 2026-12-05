@@ -1,47 +1,14 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { MockKingSightClient } from '@/mocks/MockKingSightClient'
 import { LandingPage } from '@/pages/LandingPage'
 import { renderWithApp } from '@/test/render'
 
-const webgl = vi.hoisted(() => ({ on: false }))
-
-vi.mock('@/features/explorer/map/webgl', () => ({
-  hasWebGL: () => webgl.on,
-}))
-
-vi.mock('@/features/landing/relief/ReliefStage', () => ({
-  ReliefStage: (props: { propertyId: string; zip: string; showConnections: boolean; neighbors: unknown[] }) => (
-    <div
-      data-testid="relief-stage"
-      data-property={props.propertyId}
-      data-zip={props.zip}
-      data-connections={String(props.showConnections)}
-      data-neighbors={String(props.neighbors.length)}
-    />
-  ),
-}))
-
 const originalMatchMedia = window.matchMedia
 
 afterEach(() => {
-  webgl.on = false
   window.matchMedia = originalMatchMedia
 })
-
-function setViewport({ wide, reduced }: { wide: boolean; reduced: boolean }) {
-  window.matchMedia = (query: string) =>
-    ({
-      matches: query.includes('min-width') ? wide : query.includes('prefers-reduced-motion') ? reduced : false,
-      media: query,
-      onchange: null,
-      addListener: () => {},
-      removeListener: () => {},
-      addEventListener: () => {},
-      removeEventListener: () => {},
-      dispatchEvent: () => false,
-    }) as MediaQueryList
-}
 
 describe('LandingPage', () => {
   it('has one h1, the explorer CTA, and the historical label above the fold', () => {
@@ -52,20 +19,19 @@ describe('LandingPage', () => {
 
     const hero = h1s[0]!.closest('section')!
     const explore = within(hero).getByRole('link', { name: /explore properties/i })
-    const photo = within(hero).getByRole('img', { name: /Elliott Bay/ })
-    const license = within(hero).getByText(/originally posted to Flickr/)
+    const photo = within(hero).getByRole('img', { name: /Downtown Seattle at night/ })
+    const license = within(hero).getByText(/Accessed 2026-12-04/)
     expect(photo.compareDocumentPosition(h1s[0]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(h1s[0]!.compareDocumentPosition(explore) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(explore.compareDocumentPosition(license) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(within(hero).getByText('Dennis Hamilton · CC BY 2.0')).toBeInTheDocument()
+    expect(within(hero).getByText('Josh Hild · Pexels License')).toBeInTheDocument()
     expect(within(hero).getByText('King County · May 2014–May 2015')).toBeInTheDocument()
     expect(explore).toHaveAttribute('href', '/explore')
     expect(within(hero).getByRole('link', { name: 'How it works' })).toHaveAttribute('href', '#how-it-works')
     expect(within(hero).getByText('Historical estimates · 2014–2015 sales')).toBeInTheDocument()
     expect(within(hero).getByText('The graph reading also uses homes connected to this one.')).toBeInTheDocument()
+    expect(within(hero).getByRole('button', { name: 'Waterfront' })).toHaveAttribute('aria-pressed', 'true')
     expect(within(hero).queryByRole('button', { name: 'Show connections' })).not.toBeInTheDocument()
-    expect(within(hero).queryByRole('button', { name: 'See the photograph' })).not.toBeInTheDocument()
-    expect(screen.queryByTestId('relief-stage')).not.toBeInTheDocument()
     expect(document.getElementById('how-it-works')).not.toBeNull()
   })
 
@@ -81,7 +47,7 @@ describe('LandingPage', () => {
     expect(screen.getByText('Recorded sale')).toBeInTheDocument()
     expect(await screen.findAllByText(/^\$[\d,]+$/, {}, { timeout: 3000 })).not.toHaveLength(0)
     expect(screen.getByText('Illustrative preview · demo data')).toBeInTheDocument()
-    expect(screen.getByRole('img', { name: /Elliott Bay/i })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: /Downtown Seattle at night/i })).toBeInTheDocument()
     expect(document.querySelector('.maplibregl-map, .maplibregl-canvas')).toBeNull()
     expect(screen.queryByText('OpenStreetMap')).not.toBeInTheDocument()
   })
@@ -95,45 +61,19 @@ describe('LandingPage', () => {
     spy.mockRestore()
   })
 
-  it('toggles connections from the cached preview without a neighbor request', async () => {
-    webgl.on = true
-    setViewport({ wide: true, reduced: false })
+  it('switches photographs without a neighbor request', async () => {
     const spy = vi.spyOn(MockKingSightClient.prototype, 'getNeighbors')
     renderWithApp(<LandingPage />)
+    expect(await screen.findByRole('heading', { name: 'Property KC-1042', level: 2 }, { timeout: 3000 })).toBeInTheDocument()
 
-    const button = await screen.findByRole('button', { name: 'Show connections' }, { timeout: 3000 })
-    const stage = await waitFor(() => {
-      const node = document.querySelector('[data-testid="relief-stage"]')
-      expect(node).not.toBeNull()
-      return node!
-    })
-    expect(stage).toHaveAttribute('data-property', 'KC-1042')
-    expect(stage).toHaveAttribute('data-zip', '98115')
-    expect(stage).toHaveAttribute('data-connections', 'false')
-    expect(stage).toHaveAttribute('data-neighbors', '0')
-
-    fireEvent.click(button)
-    expect(button).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByTestId('relief-stage')).toHaveAttribute('data-connections', 'true')
-
-    const photograph = screen.getByRole('button', { name: 'See the photograph' })
-    fireEvent.click(photograph)
-    expect(photograph).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByRole('button', { name: 'See the model' })).toBeInTheDocument()
-    expect(screen.getByText(/Elliott Bay and downtown Seattle/)).toBeInTheDocument()
+    const hero = screen.getByRole('heading', { level: 1 }).closest('section')!
+    const rain = within(hero).getByRole('button', { name: 'Rain' })
+    fireEvent.click(rain)
+    expect(rain).toHaveAttribute('aria-pressed', 'true')
+    expect(within(hero).getByRole('img', { name: /wet downtown Seattle street/i })).toBeInTheDocument()
+    expect(within(hero).getByText(/A rainy evening in downtown Seattle/)).toBeInTheDocument()
     expect(spy).not.toHaveBeenCalled()
     spy.mockRestore()
-  })
-
-  it('keeps the photograph and skips the scene when motion is reduced', async () => {
-    webgl.on = true
-    setViewport({ wide: true, reduced: true })
-    renderWithApp(<LandingPage />)
-    expect(await screen.findByRole('heading', { name: 'Property KC-1042', level: 2 }, { timeout: 3000 })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Show connections' })).not.toBeInTheDocument()
-    expect(screen.queryByTestId('relief-stage')).not.toBeInTheDocument()
-    expect(screen.getByRole('img', { name: /Elliott Bay/i })).toBeInTheDocument()
-    expect(screen.getByText(/Elliott Bay and downtown Seattle/)).toBeInTheDocument()
   })
 
   it('labels contribution direction with text and signs', async () => {
@@ -151,7 +91,7 @@ describe('LandingPage', () => {
       'https://www.kaggle.com/datasets/harlfoxem/housesalesprediction',
     )
     expect(within(footer).getByText('Estimates are not professional appraisals.')).toBeInTheDocument()
-    const west = screen.getByRole('img', { name: /West Seattle/ })
+    const west = screen.getByRole('img', { name: /wet downtown Seattle street/ })
     const figure = west.closest('figure')
     const caption = figure?.querySelector('figcaption')
     expect(figure?.className).toContain('grid')

@@ -1,12 +1,12 @@
 /**
- * Cleared King County plates for the Relief landing.
- * Color grade stays in CSS. These files are the ungraded originals
- * (or a Wikimedia size derivative), not a baked teal treatment.
- * Access date for every source below: 2026-11-12.
+ * Seattle plates for the landing. Color grade stays in CSS.
+ * These files are compressed downloads, not a baked grade.
+ * Access date for every source below: 2026-12-04.
  */
 
 export type PhotoPlate = {
   id: string
+  label: string
   src: string
   alt: string
   caption: string
@@ -14,34 +14,54 @@ export type PhotoPlate = {
   license: string
   sourceUrl: string
   geography: string
+  /** Crop a portrait frame into the landscape stage. */
+  objectPosition: string
 }
 
-/** Elliott Bay locating plate. Crossfades with the relief of the same water and skyline. */
-export const heroPhotograph: PhotoPlate = {
-  id: 'elliott-bay',
-  src: '/photography/elliott-bay-skyline.jpg',
-  alt: 'Downtown Seattle and the Space Needle across Elliott Bay, under an overcast sky, seen from the water.',
-  caption:
-    'Elliott Bay and downtown Seattle, photographed 4 September 2010 from the water taxi. Geographic context for King County sales recorded May 2014–May 2015, not a current listing photo.',
-  credit:
-    'Dennis Hamilton. “2010-09-04: Seattle skyline from Elliott Bay,” originally posted to Flickr and reviewed on Wikimedia Commons. Accessed 2026-11-12.',
-  license: 'CC BY 2.0',
-  sourceUrl: 'https://commons.wikimedia.org/wiki/File:Seattle_skyline_from_Elliott_Bay.jpg',
-  geography: 'Elliott Bay, Seattle, King County, Washington',
-}
+/** Night waterfront, rainy street, and fog. The first plate is the hero. */
+export const placePhotographs: PhotoPlate[] = [
+  {
+    id: 'elliott-bay-night',
+    label: 'Waterfront',
+    src: '/photography/elliott-bay-night.jpg',
+    alt: 'Downtown Seattle at night across dark water, with lit towers under a low cloud ceiling.',
+    caption:
+      'Downtown Seattle from the water at night. Geographic context for King County sales recorded May 2014–May 2015, not a current listing photo.',
+    credit: 'Josh Hild. “Moody Seattle skyline at night from the waterfront,” Pexels. Accessed 2026-12-04.',
+    license: 'Pexels License',
+    sourceUrl: 'https://www.pexels.com/photo/moody-seattle-skyline-at-night-from-waterfront-30792465/',
+    geography: 'Elliott Bay, Seattle, King County, Washington',
+    objectPosition: 'center 22%',
+  },
+  {
+    id: 'downtown-rain',
+    label: 'Rain',
+    src: '/photography/downtown-rain.jpg',
+    alt: 'A wet downtown Seattle street at dusk, with a bus, taillights, and towers disappearing into fog.',
+    caption:
+      'A rainy evening in downtown Seattle. Street context for King County sales recorded May 2014–May 2015, not a current listing photo.',
+    credit: 'Josh Hild. “Moody rainy evening in downtown Seattle,” Pexels. Accessed 2026-12-04.',
+    license: 'Pexels License',
+    sourceUrl: 'https://www.pexels.com/photo/moody-rainy-evening-in-downtown-seattle-30899221/',
+    geography: 'Downtown Seattle, King County, Washington',
+    objectPosition: 'center 42%',
+  },
+  {
+    id: 'downtown-fog',
+    label: 'Fog',
+    src: '/photography/downtown-fog.jpg',
+    alt: 'Glass towers in downtown Seattle rising into blue fog, seen from the street.',
+    caption:
+      'Downtown towers in fog. Geographic context for King County sales recorded May 2014–May 2015, not a current listing photo.',
+    credit: 'Josh Hild. “Moody skyscrapers in fog, Seattle,” Pexels. Accessed 2026-12-04.',
+    license: 'Pexels License',
+    sourceUrl: 'https://www.pexels.com/photo/moody-skyscrapers-in-foggy-seattle-skyline-30899220/',
+    geography: 'Downtown Seattle, King County, Washington',
+    objectPosition: 'center 30%',
+  },
+]
 
-/** Neighborhood fabric for the lower documentary band. Not a second skyline. */
-export const fabricPhotograph: PhotoPlate = {
-  id: 'west-seattle-hillside',
-  src: '/photography/west-seattle-hillside.jpg',
-  alt: 'A residential street on a West Seattle hillside, with houses, trees, and the Duwamish industrial area and distant mountains beyond.',
-  caption:
-    'West Seattle hillside above the Duwamish, photographed 26 June 2022. Neighborhood context for King County sales recorded May 2014–May 2015, not a current listing photo.',
-  credit:
-    'Z3lvs. Own work on Wikimedia Commons, 26 June 2022. This file is the Commons 1280-pixel derivative of the 4008×3000 original. Accessed 2026-11-12.',
-  license: 'CC0 1.0',
-  sourceUrl:
-    'https://commons.wikimedia.org/wiki/File:Hillside_street_in_West_Seattle_with_the_Duwamish_industrial_area_and_distant_mountains.jpg',
-  geography:
-    'West Seattle hillside, King County, Washington (Commons location 47.573, -122.379), looking toward the Duwamish',
-}
+export const heroPhotograph = placePhotographs[0]!
+
+/** Street fabric for the lower band. Not a second skyline. */
+export const fabricPhotograph = placePhotographs[1]!

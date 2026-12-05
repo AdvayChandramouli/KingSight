@@ -114,9 +114,9 @@ components:
 
 **Creative North Star: "A planning model on a studio table"**
 
-KingSight is a historical instrument for King County residential sales from May 2014 through May 2015. The interface is the paper beside a physical relief model: cool gray sheets, basswood land, a darker water inset, and a few metal pins. Daylight is north light. The personality is precise and tactile, without HUD chrome, scanlines, or neon.
+KingSight is a historical instrument for King County residential sales from May 2014 through May 2015. The interface is cool gray paper beside photographs of Seattle: night water, rain, and fog. Daylight is north light. The personality is precise and tactile, without HUD chrome, scanlines, or neon.
 
-The product’s subject is two readings of the same sale. The property-feature model and the neighborhood-graph model each have an ink. Geography is pins, threads, and captions. Photography and the relief scene prove place. They are not evidence of today’s market, and the copy must not imply current listings, live prices, or present-day predictions.
+The product’s subject is two readings of the same sale. The property-feature model and the neighborhood-graph model each have an ink. Geography on the explorer is pins and captions. Photography proves place on the landing. Neither is evidence of today’s market, and the copy must not imply current listings, live prices, or present-day predictions.
 
 Explorer and landing consume the tokens in `app/src/styles/index.css`. They must not introduce a one-off hex palette. When a renderer cannot read CSS variables, copy the hex from this file.
 
@@ -268,7 +268,7 @@ Arrivals use `--ease-out-expo`, which is `cubic-bezier(0.16, 1, 0.3, 1)`. No spr
 | `--duration-photo` | 400ms | Photograph crossfade |
 | `--duration-connections` | 500ms | Connection threads drawing on, capped under 700ms total |
 
-**The Still Duration Rule.** `prefers-reduced-motion` does not set durations to 0.01ms. Opacity, color, and selection changes keep their durations. Transform travel, camera motion, and looping motion (spin, pulse, bounce) drop. The relief scene renders at the settled camera, connections appear without a draw, and the photograph cuts. Scroll smoothing is off.
+**The Still Duration Rule.** `prefers-reduced-motion` does not set durations to 0.01ms. Opacity, color, and selection changes keep their durations. Transform travel, camera motion, and looping motion (spin, pulse, bounce) drop. Photographs cut when the plate changes. Scroll smoothing is off.
 
 ## Shapes
 
@@ -315,17 +315,11 @@ Paper sheet, hairline, 8px top radius on the mobile sheet. The drawer travels fo
 
 Use `pin-idle` and `pin-selected`. Do not recolor a circle and call it selected.
 
-### Frozen integration
+### Landing photographs
 
-These files are not implemented in the foundations pass. Landing owns them. The props are frozen so the scene and the photograph plate share one contract.
+The landing stage is photographs, not a generated terrain model. `placePhotographs` in `app/src/features/landing/media/ledger.ts` is the plate list. `heroPhotograph` is the first plate. `fabricPhotograph` is the street plate in the closing band. Each plate is `{ id, label, src, alt, caption, credit, license, sourceUrl, geography, objectPosition }`.
 
-`ReliefStage` at `app/src/features/landing/relief/ReliefStage.tsx`:
-
-- Props: `propertyId`, `zip`, `latitude`, `longitude`, `neighbors` (`{ id, zip, latitude, longitude }[]`), `showConnections`, optional `className`.
-- Returns `null`, and must not load Three.js, when the viewport is under 768px, `prefers-reduced-motion` is set, or WebGL is missing. The parent shows the photograph plate.
-- Three.js is a dynamic import inside the scene chunk. Do not static-import `three`, `@react-three/fiber`, or `@react-three/drei` from the explorer, from the map module, or from a module that still evaluates on the fallback path.
-
-Photography manifest at `app/src/features/landing/media/ledger.ts` exports `heroPhotograph` and `fabricPhotograph`, each `{ id, src, alt, caption, credit, license, sourceUrl, geography }`.
+The stage switches plates in place. It does not load Three.js.
 
 ## Do's and Don'ts
 
@@ -345,4 +339,4 @@ Photography manifest at `app/src/features/landing/media/ledger.ts` exports `hero
 - **Don't** imply current listings, live housing prices, or present-day predictions.
 - **Don't** select, warn, or name a model by color alone.
 - **Don't** set reduced-motion durations to 0.01ms.
-- **Don't** put the relief scene and the explorer MapLibre canvas on screen together.
+- **Don't** put a generated terrain model on the landing. Place is the photograph. The explorer map stays on the explorer.

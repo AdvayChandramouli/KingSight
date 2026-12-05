@@ -29,3 +29,4 @@ test-results
 e2e/screenshots
 .env
 .env.local
+.vercel

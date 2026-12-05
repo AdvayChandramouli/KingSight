@@ -63,3 +63,15 @@ jobs:
 
       - run: npm ci
       - run: npm run check
+
+  deploy:
+    name: Deploy production
+    needs: [python, web]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Update the Vercel deployment
+        env:
+          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: curl --fail --silent --show-error --request POST "$VERCEL_DEPLOY_HOOK" --output /tmp/vercel-deploy.json && python3 -c 'import json; job=json.load(open("/tmp/vercel-deploy.json"))["job"]; print(job["state"], job["id"])'

@@ -22,7 +22,7 @@ Slice breakdowns are in `artifacts/evaluation/report.json`. Regenerate them with
 
 The landing page opens on one recorded sale and the property-feature estimate.
 
-![Landing page: a relief model of King County beside property 9547205180, sold for $696,000, with a historical estimate of $694,849](docs/images/landing.png)
+![Landing page: downtown Seattle at night across the water, beside demo property KC-1042, sold for $598,000, with a historical estimate of $639,055](docs/images/landing.png)
 
 The explorer lists the 2,162 held-out sales and plots them on the map. Filters apply to both.
 

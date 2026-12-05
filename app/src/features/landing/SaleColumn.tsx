@@ -6,36 +6,18 @@ import { Skeleton } from '@/components/ui/Skeleton'
 import { formatSaleDate, formatUsd } from '@/lib/format'
 import { describeError } from '@/services/client'
 import { useDataMode } from '@/services/context'
-import type { Neighbor } from '@/services/types'
 import { IllustrativeTag } from './IllustrativeTag'
-import { modelByFamily, resultFor, usePreviewEstimate } from './usePreviewEstimate'
+import { modelByFamily, resultFor, useCachedPreviewNeighbors, usePreviewEstimate } from './usePreviewEstimate'
 
 const inkButton =
   'inline-flex min-h-12 items-center justify-center gap-2 rounded-sm bg-ink px-5 text-base font-medium text-canvas no-underline transition-colors duration-150 ease-out-expo hover:bg-fir'
 const lineButton =
   'inline-flex min-h-12 items-center justify-center gap-2 rounded-sm border border-ink/15 bg-canvas px-5 text-base font-medium text-ink no-underline transition-colors duration-150 ease-out-expo hover:bg-basswood'
-const sceneButton =
-  'inline-flex min-h-11 items-center justify-center rounded-sm border border-ink/15 bg-canvas px-3.5 text-sm font-medium text-ink transition-colors duration-150 ease-out-expo hover:bg-basswood aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-canvas'
 
-type Props = {
-  scene: boolean
-  showConnections: boolean
-  showPhoto: boolean
-  onToggleConnections: () => void
-  onTogglePhoto: () => void
-  neighbors: Neighbor[]
-}
-
-export function SaleColumn({
-  scene,
-  showConnections,
-  showPhoto,
-  onToggleConnections,
-  onTogglePhoto,
-  neighbors,
-}: Props) {
+export function SaleColumn() {
   const mode = useDataMode()
   const { metadata, property, prediction, loading, blocked, previewId, previewHref } = usePreviewEstimate()
+  const neighbors = useCachedPreviewNeighbors()
   const home = property.data
   const tabular = modelByFamily(metadata.data, 'tabular')
   const model = tabular ?? metadata.data?.models.find((item) => item.id === metadata.data?.primary_model_id)
@@ -60,17 +42,6 @@ export function SaleColumn({
           How it works
         </a>
       </div>
-
-      {scene && (
-        <div className="mt-4 flex flex-wrap gap-2">
-          <button type="button" className={sceneButton} aria-pressed={showConnections} aria-controls="landing-stage" onClick={onToggleConnections}>
-            Show connections
-          </button>
-          <button type="button" className={sceneButton} aria-pressed={showPhoto} aria-controls="landing-stage" onClick={onTogglePhoto}>
-            {showPhoto ? 'See the model' : 'See the photograph'}
-          </button>
-        </div>
-      )}
 
       <div className="mt-6 flex flex-col items-start gap-2">
         <HistoricalLabel />
